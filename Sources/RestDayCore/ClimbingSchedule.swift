@@ -4,17 +4,19 @@ import Foundation
 public struct CalendarEvent: Equatable, Sendable {
     public var title: String
     public var location: String
+    public var notes: String
     public var calendarName: String
     public var start: Date
     public var end: Date
     public var isAllDay: Bool
 
     public init(
-        title: String, location: String = "", calendarName: String = "",
+        title: String, location: String = "", notes: String = "", calendarName: String = "",
         start: Date, end: Date, isAllDay: Bool = false
     ) {
         self.title = title
         self.location = location
+        self.notes = notes
         self.calendarName = calendarName
         self.start = start
         self.end = end
@@ -43,11 +45,19 @@ public struct ClimbingSchedule {
         self.calendar = calendar
     }
 
-    /// Looks for a keyword in the event's title, its location and the name of its calendar.
+    /// Looks for a keyword in the event's title, its location, the name of its calendar and the tags in its notes.
     public func isClimbing(_ event: CalendarEvent) -> Bool {
-        [event.title, event.location, event.calendarName].contains { text in
+        ([event.title, event.location, event.calendarName] + Self.tags(in: event.notes)).contains { text in
             keywords.contains { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
+    }
+
+    /// Words like "#climbing", since calendar events have no tags of their own.
+    ///
+    /// The rest of the notes doesn't count: invitations and bookings can mention climbing in passing.
+    /// Nor does the "#" inside a link, as in "example.com/#climbing".
+    static func tags(in notes: String) -> [String] {
+        notes.matches(of: /(?:^|[^\w\/])(#[\w\-]+)/).map { String($0.1) }
     }
 
     /// From the end of the session until the end of the next day.

@@ -27,8 +27,8 @@ final class CalendarReader {
             withStart: .now.addingTimeInterval(-3 * day), end: .now.addingTimeInterval(14 * day), calendars: nil)
         return store.events(matching: range).filter(isGoingAhead).map { event in
             CalendarEvent(
-                title: event.title ?? "", location: event.location ?? "", calendarName: event.calendar?.title ?? "",
-                start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
+                title: event.title ?? "", location: event.location ?? "", notes: event.notes ?? "",
+                calendarName: event.calendar?.title ?? "", start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
         }
     }
 

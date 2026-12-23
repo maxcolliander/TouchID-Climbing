@@ -16,7 +16,11 @@ The script builds the app, asks for your Mac password once, switches Touch ID of
 
 ## What counts as climbing
 
-Any event with `climb`, `bould`, `klättr` or `klätter` in its title, its location or the name of its calendar. It only looks at the words, so "Climbing app meeting" counts too. Cancelled events and invitations you declined don't. The app sees every calendar in the Calendar app, so add a Google or school account there first if your climbing is in it (System Settings → Internet Accounts).
+Any event with `climb`, `bould`, `klättr` or `klätter` in its title, its location or the name of its calendar. It only looks at the words, so "Climbing app meeting" counts too. Cancelled events and invitations you declined don't.
+
+For an event whose name doesn't say climbing, put a tag with one of those words in its title or notes, such as `#climbing` or `#klättring`. In the notes, only tags count, so mentioning climbing there does nothing.
+
+The app sees every calendar in the Calendar app, so add a Google or school account there first if your climbing is in it (System Settings → Internet Accounts).
 
 | In your calendar | Password only |
 |---|---|
@@ -24,7 +28,7 @@ Any event with `climb`, `bould`, `klättr` or `klätter` in its title, its locat
 | Climbing day, all of Tuesday | All of Wednesday |
 | Climbing trip, Friday to Sunday | From Saturday through Monday |
 
-To choose the words yourself, for example to add `kilter`, run this and reopen the app:
+To choose the words yourself, for example to add `kilter` and with it the tag `#kilter`, run this and reopen the app:
 
 ```sh
 defaults write com.maxcolliander.touchid-rest-day keywords -array climb bould klättr klätter kilter

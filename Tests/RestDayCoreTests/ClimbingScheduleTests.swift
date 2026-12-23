@@ -28,6 +28,30 @@ struct ClimbingScheduleTests {
         #expect(schedule.isClimbing(session))
     }
 
+    @Test(arguments: [
+        "#climbing", "#Klättring", "Bring shoes #boulder, and tape", "Bring shoes\n#climb-outdoors", "(#climbing)",
+        "<p>Bring shoes<br>#climbing</p>",
+    ])
+    func findsATagInTheNotes(notes: String) {
+        var session = event("Training with Sam", "2026-12-22 18:00", "2026-12-22 20:00")
+        session.notes = notes
+        #expect(schedule.isClimbing(session))
+    }
+
+    @Test(arguments: [
+        "We could go climbing after", "#dentist", "# climbing", "https://example.com/#climbing",
+        "https://example.com/gyms#climbing",
+    ])
+    func ignoresTheRestOfTheNotes(notes: String) {
+        var other = event("Lunch with Sam", "2026-12-22 12:00", "2026-12-22 13:00")
+        other.notes = notes
+        #expect(!schedule.isClimbing(other))
+    }
+
+    @Test func aTagInTheTitleCountsToo() {
+        #expect(schedule.isClimbing(event("Training with Sam #climbing", "2026-12-22 18:00", "2026-12-22 20:00")))
+    }
+
     @Test func anEveningSessionLastsThroughTheNextDay() {
         let period = schedule.period(after: event("Climbing", "2026-12-22 18:00", "2026-12-22 20:00"))
         #expect(period.start == date("2026-12-22 20:00"))
