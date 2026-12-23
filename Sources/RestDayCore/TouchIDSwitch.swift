@@ -1,0 +1,62 @@
+import Foundation
+
+/// Switches Touch ID for the whole Mac with Apple's `bioutil`.
+///
+/// Reading needs no special rights. Writing needs root, so it goes through `sudo -n`, and install.sh adds a
+/// rule that allows exactly the two commands `set(on:)` runs.
+public struct TouchIDSwitch: TouchIDControlling {
+    public init() {}
+
+    public func isOn() throws -> Bool {
+        let output = try run("/usr/bin/bioutil", "-r", "-s")
+        guard let isOn = Self.isOn(in: output) else {
+            throw TouchIDSwitchError("Unexpected answer from bioutil: \(output)")
+        }
+        return isOn
+    }
+
+    public func set(on: Bool) throws {
+        try run("/usr/bin/sudo", "-n", "/usr/bin/bioutil", "-w", "-s", "-f", on ? "1" : "0")
+        guard try isOn() == on else {
+            throw TouchIDSwitchError("macOS kept Touch ID \(on ? "off" : "on")")
+        }
+    }
+
+    /// How many fingerprints the current user has enrolled.
+    public func fingerprintCount() throws -> Int {
+        let output = try run("/usr/bin/bioutil", "-c")
+        guard let count = output.firstMatch(of: /(\d+) biometric template/).flatMap({ Int($0.1) }) else {
+            throw TouchIDSwitchError("Unexpected answer from bioutil: \(output)")
+        }
+        return count
+    }
+
+    static func isOn(in output: String) -> Bool? {
+        output.firstMatch(of: /Biometrics functionality:\s*([01])/).map { $0.1 == "1" }
+    }
+
+    @discardableResult
+    private func run(_ path: String, _ arguments: String...) throws -> String {
+        let process = Process()
+        let pipe = Pipe()
+        process.executableURL = URL(filePath: path)
+        process.arguments = arguments
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = pipe
+        process.standardError = pipe
+        try process.run()
+        let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw TouchIDSwitchError(output) }
+        return output
+    }
+}
+
+public struct TouchIDSwitchError: LocalizedError {
+    public let errorDescription: String?
+
+    public init(_ description: String) {
+        errorDescription = description
+    }
+}
