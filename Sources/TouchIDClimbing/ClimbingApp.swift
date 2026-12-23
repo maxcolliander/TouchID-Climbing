@@ -1,4 +1,4 @@
-import BoulderingCore
+import ClimbingCore
 import SwiftUI
 
 @main
@@ -8,12 +8,12 @@ enum Main {
         switch CommandLine.arguments.dropFirst().first {
         case "--check": exit(SwitchCheck.run())
         case "--remove-login-item": exit(LoginItem.remove())
-        default: BoulderingApp.main()
+        default: ClimbingApp.main()
         }
     }
 }
 
-struct BoulderingApp: App {
+struct ClimbingApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

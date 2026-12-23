@@ -1,5 +1,5 @@
 import AppKit
-import BoulderingCore
+import ClimbingCore
 import EventKit
 import Observation
 
@@ -7,16 +7,16 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var status: BoulderingEngine.Status
+    private(set) var status: ClimbingEngine.Status
     private(set) var opensAtLogin = LoginItem.isEnabled
 
-    private let engine: BoulderingEngine
+    private let engine: ClimbingEngine
     @ObservationIgnored private var timer: (any DispatchSourceTimer)?
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
     init() {
         let reader = CalendarReader()
-        engine = BoulderingEngine(touchID: TouchIDSwitch(), events: reader.events)
+        engine = ClimbingEngine(touchID: TouchIDSwitch(), events: reader.events)
         status = engine.refresh()
 
         // Without this, App Nap could delay the switch when a session ends or the Mac wakes.

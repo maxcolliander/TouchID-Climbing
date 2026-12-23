@@ -1,4 +1,4 @@
-import BoulderingCore
+import ClimbingCore
 import Foundation
 import LocalAuthentication
 

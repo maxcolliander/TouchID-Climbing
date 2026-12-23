@@ -1,16 +1,16 @@
 import Foundation
 import Testing
 
-@testable import BoulderingCore
+@testable import ClimbingCore
 
 struct TextTests {
     let climb = PasswordPeriod(start: date("2026-12-22 20:00"), end: date("2026-12-24 00:00"), climb: "Bouldering")
 
     func text(
         on: Bool = true, current: PasswordPeriod? = nil, next: PasswordPeriod? = nil,
-        problem: BoulderingEngine.Problem? = nil, at now: String
+        problem: ClimbingEngine.Problem? = nil, at now: String
     ) -> MenuText {
-        let status = BoulderingEngine.Status(
+        let status = ClimbingEngine.Status(
             touchIDIsOn: on, current: current, next: next, problem: problem, nextCheck: .distantFuture)
         return MenuText(status, now: date(now), calendar: stockholm, locale: Locale(identifier: "en_SE"))
     }

@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "TouchIDBouldering",
+    name: "TouchIDClimbing",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "BoulderingCore"),
-        .executableTarget(name: "TouchIDBouldering", dependencies: ["BoulderingCore"]),
-        .testTarget(name: "BoulderingCoreTests", dependencies: ["BoulderingCore"]),
+        .target(name: "ClimbingCore"),
+        .executableTarget(name: "TouchIDClimbing", dependencies: ["ClimbingCore"]),
+        .testTarget(name: "ClimbingCoreTests", dependencies: ["ClimbingCore"]),
     ]
 )

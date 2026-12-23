@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import BoulderingCore
+@testable import ClimbingCore
 
 struct ClimbingScheduleTests {
     let schedule = ClimbingSchedule(calendar: stockholm)

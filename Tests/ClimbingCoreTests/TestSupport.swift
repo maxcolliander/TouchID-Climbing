@@ -1,6 +1,6 @@
 import Foundation
 
-@testable import BoulderingCore
+@testable import ClimbingCore
 
 let stockholm: Calendar = {
     var calendar = Calendar(identifier: .gregorian)

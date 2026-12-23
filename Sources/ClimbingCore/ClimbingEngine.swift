@@ -8,7 +8,7 @@ public protocol TouchIDControlling {
 
 /// Decides whether the Mac should ask for the password right now, and switches Touch ID to match.
 @MainActor
-public final class BoulderingEngine {
+public final class ClimbingEngine {
     public struct Status: Equatable, Sendable {
         public var touchIDIsOn: Bool
         /// The password period we are in, if any.

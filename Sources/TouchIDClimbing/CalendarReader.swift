@@ -1,4 +1,4 @@
-import BoulderingCore
+import ClimbingCore
 import EventKit
 
 /// Reads events from every calendar in the Calendar app.
