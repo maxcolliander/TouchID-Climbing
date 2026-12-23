@@ -4,6 +4,21 @@ import LocalAuthentication
 
 /// `--check`, run by install.sh: switches Touch ID off and on for real, and leaves it as it was.
 enum SwitchCheck {
+    /// `--preflight`, run by install.sh before it asks for anything: whether this Mac and account use Touch ID.
+    static func preflight() -> Int32 {
+        do {
+            let touchID = TouchIDSwitch()
+            _ = try touchID.isOn()
+            guard try touchID.fingerprintCount() > 0 else {
+                throw TouchIDSwitchError("Your account has no fingerprints yet. Add one in System Settings → Touch ID & Password.")
+            }
+            return 0
+        } catch {
+            print("✗ Can’t use Touch ID on this Mac: \(error.localizedDescription)")
+            return 1
+        }
+    }
+
     static func run() -> Int32 {
         let touchID = TouchIDSwitch()
         guard let wasOn = try? touchID.isOn(), let fingerprints = try? touchID.fingerprintCount() else {

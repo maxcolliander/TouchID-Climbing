@@ -1,52 +1,86 @@
 # Touch ID Climbing
 
-Climbing wears down your fingertips, and then Touch ID stops recognising them. This Mac menu bar app looks for climbing in your calendar and switches Touch ID off from the end of the session until the end of the next day, so the Mac goes straight to your password. After that, Touch ID comes back on by itself.
+A Mac menu bar app that switches Touch ID off for a set time after you climb, and then switches it back on. While Touch ID is off, macOS asks for your password.
 
-It reads your calendar on your Mac, and sends nothing anywhere.
+It exists because Touch ID often doesn't recognise fingertips worn down by climbing. The app finds your climbing sessions in your calendar. It reads the calendar on your Mac and sends nothing anywhere.
+
+## Requirements
+
+- A Mac with an M-series chip and Touch ID, built in or on a Magic Keyboard, with at least one fingerprint added
+- macOS 14 or later
+- An administrator account
+- Apple's command line tools, version 16 or later, or Xcode 16 or later
+
+On a Mac managed by a company or school, its settings may block the change. The installer checks this.
 
 ## Install
 
-You need a Mac with Touch ID, macOS 14 or later, and Xcode.
+1. If you don't have the command line tools, install them in Terminal:
 
-```sh
-./install.sh
-```
+   ```sh
+   xcode-select --install
+   ```
 
-The script builds the app, asks for your Mac password once, switches Touch ID off and on to check that it works, and opens the app. Allow calendar access when macOS asks.
+2. Download and install the app:
+
+   ```sh
+   git clone https://github.com/maxcolliander/TouchID-Climbing.git
+   cd TouchID-Climbing
+   ./install.sh
+   ```
+
+3. Type your Mac password when the script asks for it.
+4. Allow calendar access when macOS asks.
+
+The script builds the app on your Mac and switches Touch ID off and on to check that it works. If the check fails, the app isn't installed.
+
+Install it for one account per Mac, because the Touch ID setting is shared by all accounts.
+
+To update, run `git pull` and then `./install.sh` in the same folder. macOS asks for calendar access again.
 
 ## What counts as climbing
 
-Any event with `climb`, `bould`, `klättr` or `klätter` in its title, its location or the name of its calendar. It only looks at the words, so "Climbing app meeting" counts too. Cancelled events and invitations you declined don't.
+An event counts if its title, its location or the name of its calendar contains `climb` or `bould`, in upper or lower case. Tags in the event's notes count too, such as `#climbing`. Other text in the notes doesn't count, and neither do cancelled events or invitations you declined.
 
-For an event whose name doesn't say climbing, put a tag with one of those words in its title or notes, such as `#climbing` or `#klättring`. In the notes, only tags count, so mentioning climbing there does nothing.
+The Calendar app has no separate field for tags, so you type them as text:
 
-The app sees every calendar in the Calendar app, so add a Google or school account there first if your climbing is in it (System Settings → Internet Accounts).
+1. Double-click the event.
+2. Click **Add Notes, URL, or Attachments**, then the notes field.
+3. Type `#climbing`.
+
+You can also put the tag in the event's title.
+
+The app reads every calendar in the Calendar app. To include a Google or work calendar, add the account in System Settings → Internet Accounts.
+
+With the default rest of 1 day:
 
 | In your calendar | Password only |
 |---|---|
-| Climbing, Tuesday 18:00–20:00 | From Tuesday 20:00 through Wednesday |
+| Climbing, Tuesday 18:00–20:00 | From Tuesday 20:00 until Wednesday 20:00 |
 | Climbing day, all of Tuesday | All of Wednesday |
-| Climbing trip, Friday to Sunday | From Saturday through Monday |
+| Climbing trip, all of Friday to Sunday | From Saturday through Monday |
 
-To choose the words yourself, for example to add `kilter` and with it the tag `#kilter`, run this and reopen the app:
+## Settings
 
-```sh
-defaults write com.maxcolliander.touchid-climbing keywords -array climb bould klättr klätter kilter
-```
+Click the icon in the menu bar. It's a fingerprint while Touch ID is on, and a climber while it's off.
 
-The menu says what the app found and when it switches next. **Switch to Password Now** is for a climb that wasn't in the calendar, and lasts through tomorrow. **Switch Back to Touch ID** lasts until your next climb.
+- **Rest after climbing:** how long Touch ID stays off, from 1 hour to 3 days, counted from the end of the session.
+- **Look for:** the words that count as climbing. Type a word and press Return to add it, or click × to remove it. A word that starts with `#` only matches tags.
+- **Switch to Password Now:** switches Touch ID off for the same length of time, for a session that isn't in your calendar.
+- **Switch Back to Touch ID:** switches Touch ID on until your next session ends.
+- **Open at login:** on by default. The app has to be running to switch Touch ID.
 
 ## What it changes on your Mac
 
-- It switches Touch ID with Apple's own `bioutil`. That covers the whole Mac: the lock screen, apps and Apple Pay, for every account.
-- Switching needs administrator rights, so `install.sh` adds a rule in `/etc/sudoers.d/touchid-climbing`. It lets your account run two commands without a password: Touch ID off and Touch ID on. Other programs you run can use the rule too, but that's all they can do with it.
-- The app is in `/Applications` and opens at login.
+- It changes the system setting for Touch ID with Apple's `bioutil` tool. This affects the lock screen, apps and Apple Pay for every account on the Mac. Your fingerprints stay saved.
+- It adds the file `/etc/sudoers.d/touchid-climbing`, which lets your account run two commands without a password: Touch ID off and Touch ID on. Other programs running in your account can also use those two commands.
+- It puts the app in `/Applications` and adds it to your login items.
 
-## Good to know
+## Troubleshooting
 
-- The first unlock after Touch ID comes back may ask for your password once more.
-- If the Mac sleeps from before the session until the next morning, it switches while waking up, so the lock screen may still offer Touch ID for a moment.
-- If Touch ID ever stays off, this switches it on: `sudo bioutil -w -s -f 1`
+- **Touch ID stays off:** run `sudo bioutil -w -s -f 1` in Terminal.
+- **macOS asks for the password once after Touch ID comes back:** macOS can require this before it accepts a fingerprint again.
+- **Touch ID shows briefly after waking:** if a session ended while the Mac was asleep, the app switches Touch ID off when the Mac wakes.
 
 ## Uninstall
 
@@ -54,9 +88,11 @@ The menu says what the app found and when it switches next. **Switch to Password
 ./uninstall.sh
 ```
 
+This removes the app, its settings and the file in `/etc/sudoers.d`, and switches Touch ID on.
+
 ## Development
 
-`swift test` runs the tests. `./build.sh` builds the app into `build/` without installing it.
-
-- `Sources/ClimbingCore`: the rules for what counts and for how long, the Touch ID switch, and the menu's words
-- `Sources/TouchIDClimbing`: the menu bar app, reading the calendar, and opening at login
+- `swift test` runs the tests. This needs Xcode.
+- `./build.sh` builds the app into `build/` without installing it.
+- `Sources/ClimbingCore` has the calendar rules, the Touch ID switch and the panel's text.
+- `Sources/TouchIDClimbing` has the menu bar app, the calendar access and the login item.

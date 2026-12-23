@@ -8,18 +8,27 @@ name="Touch ID Climbing"
 app="/Applications/$name.app"
 bundle_id="com.maxcolliander.touchid-climbing"
 
-./build.sh
-
-user=$(id -un)
-if [[ ! $user =~ ^[A-Za-z0-9._-]+$ ]]; then
-  echo "Can't write a sudo rule for an account called \"$user\"." >&2
+if [[ $(sysctl -n hw.optional.arm64 2>/dev/null) != 1 ]]; then
+  echo "This needs a Mac with an M-series chip." >&2
   exit 1
 fi
+if ! dseditgroup -o checkmember -m "$(id -un)" admin >/dev/null; then
+  echo "This needs an administrator account, because macOS only lets administrators switch Touch ID." >&2
+  exit 1
+fi
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "This needs Apple's command line tools. Install them with: xcode-select --install" >&2
+  exit 1
+fi
+
+./build.sh
+"build/$name.app/Contents/MacOS/TouchIDClimbing" --preflight
+
 rule=$(mktemp)
 trap 'rm -f "$rule"' EXIT
 cat >"$rule" <<RULE
-# From Touch ID Climbing: $user may switch Touch ID off and on without a password, and nothing else.
-$user ALL=(root) NOPASSWD: /usr/bin/bioutil -w -s -f 0, /usr/bin/bioutil -w -s -f 1
+# From Touch ID Climbing: this user ID may switch Touch ID off and on without a password, and nothing else.
+#$(id -u) ALL=(root) NOPASSWD: /usr/bin/bioutil -w -s -f 0, /usr/bin/bioutil -w -s -f 1
 RULE
 /usr/sbin/visudo -cqf "$rule"
 

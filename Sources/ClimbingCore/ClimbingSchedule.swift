@@ -34,21 +34,18 @@ public struct PasswordPeriod: Equatable, Sendable {
 
 /// Turns climbing in the calendar into password periods.
 public struct ClimbingSchedule {
-    /// English and Swedish. A keyword also counts inside a longer word, so "klättr" finds "inomhusklättring".
-    public static let defaultKeywords = ["climb", "bould", "klättr", "klätter"]
-
-    public var keywords: [String]
+    public var settings: RestSettings
     public var calendar: Calendar
 
-    public init(keywords: [String] = defaultKeywords, calendar: Calendar) {
-        self.keywords = keywords
+    public init(settings: RestSettings = RestSettings(), calendar: Calendar) {
+        self.settings = settings
         self.calendar = calendar
     }
 
     /// Looks for a keyword in the event's title, its location, the name of its calendar and the tags in its notes.
     public func isClimbing(_ event: CalendarEvent) -> Bool {
         ([event.title, event.location, event.calendarName] + Self.tags(in: event.notes)).contains { text in
-            keywords.contains { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            settings.keywords.contains { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
     }
 
@@ -60,25 +57,30 @@ public struct ClimbingSchedule {
         notes.matches(of: /(?:^|[^\w\/])(#[\w\-]+)/).map { String($0.1) }
     }
 
-    /// From the end of the session until the end of the next day.
+    /// From the end of the session, for as long as you rest.
     ///
-    /// A dedicated climbing day or a trip has no session end, so it counts from the following midnight,
-    /// and every day it covers is a climbing day.
+    /// A dedicated climbing day ends at midnight. On a trip every day is a climbing day, so the password
+    /// starts after the first one.
     public func period(after event: CalendarEvent) -> PasswordPeriod {
-        let coversWholeDays = event.isAllDay || event.end.timeIntervalSince(event.start) >= 24 * 60 * 60
-        guard coversWholeDays else {
-            return PasswordPeriod(
-                start: max(event.start, event.end), end: midnight(2, daysAfter: event.start), climb: event.title)
-        }
         // An all-day event ends at 23:59:59 or at the next midnight. A second earlier is its last day in both cases.
-        let lastMoment = max(event.start, event.end.addingTimeInterval(-1))
+        let climbingEnds = event.isAllDay
+            ? midnight(1, daysAfter: max(event.start, event.end.addingTimeInterval(-1)))
+            : max(event.start, event.end)
+        let coversWholeDays = event.isAllDay || event.end.timeIntervalSince(event.start) >= 24 * 60 * 60
         return PasswordPeriod(
-            start: midnight(1, daysAfter: event.start), end: midnight(2, daysAfter: lastMoment), climb: event.title)
+            start: coversWholeDays ? midnight(1, daysAfter: event.start) : climbingEnds,
+            end: endOfRest(after: climbingEnds), climb: event.title)
     }
 
-    /// For when you switch to the password yourself: from now until the end of tomorrow.
+    /// For when you switch to the password yourself: as if you had just climbed.
     public func period(from now: Date) -> PasswordPeriod {
-        PasswordPeriod(start: now, end: midnight(2, daysAfter: now), climb: nil)
+        PasswordPeriod(start: now, end: endOfRest(after: now), climb: nil)
+    }
+
+    private func endOfRest(after climbingEnds: Date) -> Date {
+        // Counted in days first, so that a day ends at the same time even when the clocks change.
+        let rest = DateComponents(day: settings.restHours / 24, hour: settings.restHours % 24)
+        return calendar.date(byAdding: rest, to: climbingEnds)!
     }
 
     func midnight(_ days: Int, daysAfter date: Date) -> Date {

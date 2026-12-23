@@ -3,11 +3,14 @@ import ClimbingCore
 import EventKit
 import Observation
 
-/// Runs the engine whenever the answer could have changed, and holds the result for the menu.
+/// Runs the engine whenever the answer could have changed, and holds what the panel shows.
 @MainActor
 @Observable
 final class AppModel {
     private(set) var status: ClimbingEngine.Status
+    private(set) var settings: RestSettings
+    /// What you've typed in the panel but not added yet.
+    var draft = ""
     private(set) var opensAtLogin = LoginItem.isEnabled
 
     private let engine: ClimbingEngine
@@ -17,6 +20,7 @@ final class AppModel {
     init() {
         let reader = CalendarReader()
         engine = ClimbingEngine(touchID: TouchIDSwitch(), events: reader.events)
+        settings = engine.settings
         status = engine.refresh()
 
         // Without this, App Nap could delay the switch when a session ends or the Mac wakes.
@@ -35,6 +39,12 @@ final class AppModel {
 
     func toggle() {
         if status.touchIDIsOn { engine.choosePassword() } else { engine.chooseTouchID() }
+        refresh()
+    }
+
+    func change(_ change: (inout RestSettings) -> Void) {
+        change(&settings)
+        engine.settings = settings
         refresh()
     }
 

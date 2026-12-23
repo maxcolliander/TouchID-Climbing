@@ -27,6 +27,7 @@ final class InMemoryDefaults: UserDefaults, @unchecked Sendable {
     override func stringArray(forKey key: String) -> [String]? { values[key] as? [String] }
     override func set(_ value: Any?, forKey key: String) { values[key] = value }
     override func set(_ value: Bool, forKey key: String) { values[key] = value }
+    override func set(_ value: Int, forKey key: String) { values[key] = value }
     override func removeObject(forKey key: String) { values[key] = nil }
 }
 
@@ -48,8 +49,8 @@ final class ClimbingEngineTests {
         #expect(refresh("2026-12-22 19:00").touchIDIsOn)
         #expect(!refresh("2026-12-22 20:00").touchIDIsOn)
         #expect(!refresh("2026-12-23 08:00").touchIDIsOn)
-        #expect(!refresh("2026-12-23 23:59").touchIDIsOn)
-        #expect(refresh("2026-12-24 00:00").touchIDIsOn)
+        #expect(!refresh("2026-12-23 19:59").touchIDIsOn)
+        #expect(refresh("2026-12-23 20:00").touchIDIsOn)
         #expect(touchID.changes == [false, true])
     }
 
@@ -69,7 +70,7 @@ final class ClimbingEngineTests {
         #expect(refresh("2026-12-23 12:00").current?.climb == "Climbing")
         #expect(refresh("2026-12-23 20:00").current?.climb == "Bouldering")
         #expect(!refresh("2026-12-24 12:00").touchIDIsOn)
-        #expect(refresh("2026-12-25 00:00").touchIDIsOn)
+        #expect(refresh("2026-12-24 20:00").touchIDIsOn)
         #expect(touchID.changes == [false, true])
     }
 
@@ -93,11 +94,11 @@ final class ClimbingEngineTests {
         #expect(!refresh("2026-12-23 20:00").touchIDIsOn)
     }
 
-    @Test func choosingThePasswordLastsThroughTomorrow() {
+    @Test func choosingThePasswordLastsAsLongAsAfterAClimb() {
         engine.choosePassword(now: date("2026-12-22 21:00"))
         #expect(!refresh("2026-12-22 21:00").touchIDIsOn)
-        #expect(!refresh("2026-12-23 23:59").touchIDIsOn)
-        #expect(refresh("2026-12-24 00:00").touchIDIsOn)
+        #expect(!refresh("2026-12-23 20:59").touchIDIsOn)
+        #expect(refresh("2026-12-23 21:00").touchIDIsOn)
     }
 
     @Test func choosingTouchIDSwitchesItOnEvenIfSomethingElseSwitchedItOff() {
@@ -132,9 +133,9 @@ final class ClimbingEngineTests {
         events = [event("Climbing", "2026-12-22 18:00", "2026-12-22 20:00")]
         refresh("2026-12-23 08:00")
         touchID.failure = TouchIDSwitchError("sudo: a password is required")
-        #expect(!refresh("2026-12-24 00:00").touchIDIsOn)
+        #expect(!refresh("2026-12-23 20:00").touchIDIsOn)
         touchID.failure = nil
-        #expect(refresh("2026-12-24 00:05").touchIDIsOn)
+        #expect(refresh("2026-12-23 20:05").touchIDIsOn)
     }
 
     @Test func quittingBringsTouchIDBack() throws {
@@ -149,11 +150,41 @@ final class ClimbingEngineTests {
         #expect(refresh("2026-12-20 12:00").nextCheck == date("2026-12-21 00:00"))
         #expect(refresh("2026-12-22 12:00").nextCheck == date("2026-12-22 20:00"))
         #expect(refresh("2026-12-22 21:00").nextCheck == date("2026-12-23 00:00"))
-        #expect(refresh("2026-12-23 08:00").nextCheck == date("2026-12-24 00:00"))
+        #expect(refresh("2026-12-23 08:00").nextCheck == date("2026-12-23 20:00"))
+    }
+
+    @Test func aLongerOrShorterRestCountsRightAway() {
+        events = [event("Climbing", "2026-12-22 18:00", "2026-12-22 20:00")]
+        #expect(refresh("2026-12-23 21:00").touchIDIsOn)
+        engine.settings.restHours = 26
+        #expect(!refresh("2026-12-23 21:01").touchIDIsOn)
+        engine.settings.restHours = 25
+        #expect(refresh("2026-12-23 21:02").touchIDIsOn)
+    }
+
+    @Test func removingTheKeywordBringsTouchIDBack() {
+        events = [event("Climbing", "2026-12-22 18:00", "2026-12-22 20:00")]
+        #expect(!refresh("2026-12-23 08:00").touchIDIsOn)
+        engine.settings.keywords = []
+        #expect(refresh("2026-12-23 08:01").touchIDIsOn)
+        #expect(engine.settings.keywords.isEmpty)
+    }
+
+    @Test func remembersOnlyTheSettingsYouChanged() {
+        #expect(engine.settings == RestSettings())
+        engine.settings.restHours = 36
+        #expect(defaults.object(forKey: "restHours") as? Int == 36)
+        #expect(defaults.object(forKey: "keywords") == nil)
+    }
+
+    @Test(arguments: [(0, 1), (999, 72)])
+    func keepsTheRestWithinItsLimits(stored: Int, used: Int) {
+        defaults.set(stored, forKey: "restHours")
+        #expect(engine.settings.restHours == used)
     }
 
     @Test func usesYourOwnKeywords() {
-        defaults.set(["kilter"], forKey: "keywords")
+        engine.settings.keywords = ["kilter"]
         events = [
             event("Climbing", "2026-12-20 18:00", "2026-12-20 20:00"),
             event("Kilter board", "2026-12-22 18:00", "2026-12-22 20:00"),

@@ -1,13 +1,13 @@
 import Foundation
 
-/// The words and the icon in the menu bar.
+/// What the panel says, and the icon in the menu bar.
 public struct MenuText: Equatable, Sendable {
     public var headline: String
     public var detail: String
     public var toggle: String
     public var symbol: String
 
-    /// English like the rest of the menu, with your region's way of writing dates and times.
+    /// English like the rest of the panel, with your region's way of writing dates and times.
     public static var locale: Locale {
         Locale(languageCode: .english, languageRegion: Locale.current.region)
     }
@@ -25,16 +25,9 @@ public struct MenuText: Equatable, Sendable {
             detail = reason
             symbol = "exclamationmark.triangle"
         } else if let current = status.current {
-            let lastDay = current.end.addingTimeInterval(-1)
-            let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
-            if calendar.isDate(lastDay, inSameDayAs: now) {
-                headline = "Password only for the rest of today"
-            } else if calendar.isDate(lastDay, inSameDayAs: tomorrow) {
-                headline = "Password only through tomorrow"
-            } else {
-                headline = "Password only through \(lastDay.formatted(format.weekday(.wide)))"
-            }
-            detail = current.climb.map { "After “\($0)”" } ?? "You switched this on"
+            let end = Self.describe(current.end, now: now, calendar: calendar, format: format)
+            headline = "Password only"
+            detail = current.climb.map { "Until \(end), after “\($0)”" } ?? "Until \(end). You switched this on."
         } else {
             headline = status.touchIDIsOn ? "Touch ID is on" : "Touch ID is off, but not because of climbing"
             if status.problem == .noCalendarAccess {
@@ -47,5 +40,18 @@ public struct MenuText: Equatable, Sendable {
                 detail = "No climbing in the next two weeks"
             }
         }
+    }
+
+    /// Such as "tomorrow at 20:00". Ending at midnight means all of the day before.
+    private static func describe(_ end: Date, now: Date, calendar: Calendar, format: Date.FormatStyle) -> String {
+        let isMidnight = calendar.startOfDay(for: end) == end
+        let lastDay = isMidnight ? end.addingTimeInterval(-1) : end
+        let time = end.formatted(format.hour().minute())
+        if calendar.isDate(lastDay, inSameDayAs: now) { return isMidnight ? "midnight" : time }
+
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
+        let day = calendar.isDate(lastDay, inSameDayAs: tomorrow)
+            ? "tomorrow" : lastDay.formatted(format.weekday(.abbreviated).day().month(.abbreviated))
+        return isMidnight ? "the end of \(day)" : "\(day) at \(time)"
     }
 }

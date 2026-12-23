@@ -6,6 +6,7 @@ enum Main {
     static func main() {
         // For install.sh and uninstall.sh. Without arguments, it's the menu bar app.
         switch CommandLine.arguments.dropFirst().first {
+        case "--preflight": exit(SwitchCheck.preflight())
         case "--check": exit(SwitchCheck.run())
         case "--remove-login-item": exit(LoginItem.remove())
         default: ClimbingApp.main()
@@ -14,33 +15,19 @@ enum Main {
 }
 
 struct ClimbingApp: App {
-    @State private var model = AppModel()
+    // Not @State, here or in the panel: building that takes all of Xcode, not just the command line tools.
+    private static let model = AppModel()
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(model: model)
+            Panel(model: Self.model)
         } label: {
-            let text = MenuText(model.status)
+            let text = MenuText(Self.model.status)
             Image(systemName: text.symbol)
                 .accessibilityLabel(text.headline)
         }
-    }
-}
-
-struct MenuContent: View {
-    let model: AppModel
-
-    var body: some View {
-        let text = MenuText(model.status)
-        Text(text.headline)
-        Text(text.detail)
-        if model.status.problem == .noCalendarAccess {
-            Button("Allow Calendar Access…") { model.openCalendarSettings() }
-        }
-        Divider()
-        Button(text.toggle) { model.toggle() }
-        Divider()
-        Toggle("Open at Login", isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) }))
-        Button(model.status.touchIDIsOn ? "Quit" : "Quit and Switch Back to Touch ID") { model.quit() }
+        .menuBarExtraStyle(.window)
+        // Without this, the panel grows with its content but never shrinks back.
+        .windowResizability(.contentSize)
     }
 }

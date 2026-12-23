@@ -26,8 +26,9 @@ public final class ClimbingEngine {
     }
 
     private enum Key {
+        static let restHours = "restHours"
         static let keywords = "keywords"
-        /// When you last chose the password, or Touch ID, from the menu.
+        /// When you last chose the password, or Touch ID, in the panel.
         static let passwordChosenAt = "passwordChosenAt"
         static let touchIDChosenAt = "touchIDChosenAt"
         static let switchedOffByApp = "switchedOffByApp"
@@ -49,10 +50,29 @@ public final class ClimbingEngine {
         readEvents = events
     }
 
+    /// Kept in the app's preferences. Call `refresh` after a change.
+    public var settings: RestSettings {
+        get {
+            var settings = RestSettings()
+            if let hours = defaults.object(forKey: Key.restHours) as? Int {
+                let choices = RestSettings.restHourChoices
+                settings.restHours = min(max(hours, choices.lowerBound), choices.upperBound)
+            }
+            if let keywords = defaults.stringArray(forKey: Key.keywords) {
+                settings.keywords = keywords
+            }
+            return settings
+        }
+        set {
+            // Only what changed, so that the rest keeps following the app's defaults.
+            let old = settings
+            if newValue.restHours != old.restHours { defaults.set(newValue.restHours, forKey: Key.restHours) }
+            if newValue.keywords != old.keywords { defaults.set(newValue.keywords, forKey: Key.keywords) }
+        }
+    }
+
     public func refresh(now: Date = .now) -> Status {
-        let schedule = ClimbingSchedule(
-            keywords: defaults.stringArray(forKey: Key.keywords) ?? ClimbingSchedule.defaultKeywords,
-            calendar: calendar)
+        let schedule = ClimbingSchedule(settings: settings, calendar: calendar)
         let events = readEvents()
 
         var periods = (events ?? []).filter(schedule.isClimbing).map(schedule.period(after:))
@@ -87,12 +107,12 @@ public final class ClimbingEngine {
         return status
     }
 
-    /// "Switch to Password Now" in the menu. Lasts through tomorrow.
+    /// "Switch to Password Now" in the panel. Lasts as long as after a climb.
     public func choosePassword(now: Date = .now) {
         defaults.set(now, forKey: Key.passwordChosenAt)
     }
 
-    /// "Switch Back to Touch ID" in the menu. Lasts until your next climb.
+    /// "Switch Back to Touch ID" in the panel. Lasts until your next climb.
     public func chooseTouchID(now: Date = .now) {
         defaults.set(now, forKey: Key.touchIDChosenAt)
         // You asked for it, so switch it on even if something else switched it off.

@@ -25,14 +25,19 @@ public struct TouchIDSwitch: TouchIDControlling {
     /// How many fingerprints the current user has enrolled.
     public func fingerprintCount() throws -> Int {
         let output = try run("/usr/bin/bioutil", "-c")
-        guard let count = output.firstMatch(of: /(\d+) biometric template/).flatMap({ Int($0.1) }) else {
+        guard let count = Self.fingerprintCount(in: output) else {
             throw TouchIDSwitchError("Unexpected answer from bioutil: \(output)")
         }
         return count
     }
 
+    // Apple's names for these differ between versions of macOS ("Touch ID", "Biometrics"), so only the rest has to match.
     static func isOn(in output: String) -> Bool? {
-        output.firstMatch(of: /Biometrics functionality:\s*([01])/).map { $0.1 == "1" }
+        output.firstMatch(of: /functionality:\s*([01])/).map { $0.1 == "1" }
+    }
+
+    static func fingerprintCount(in output: String) -> Int? {
+        output.firstMatch(of: /User \d+:\s*(\d+)/).flatMap { Int($0.1) }
     }
 
     @discardableResult

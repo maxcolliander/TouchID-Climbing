@@ -4,7 +4,7 @@ import Testing
 @testable import ClimbingCore
 
 struct TextTests {
-    let climb = PasswordPeriod(start: date("2026-12-22 20:00"), end: date("2026-12-24 00:00"), climb: "Bouldering")
+    let climb = PasswordPeriod(start: date("2026-12-22 20:00"), end: date("2026-12-23 20:00"), climb: "Bouldering")
 
     func text(
         on: Bool = true, current: PasswordPeriod? = nil, next: PasswordPeriod? = nil,
@@ -25,13 +25,28 @@ struct TextTests {
     }
 
     @Test func saysHowLongThePasswordLasts() {
-        #expect(text(on: false, current: climb, at: "2026-12-22 21:00").headline == "Password only through tomorrow")
-        #expect(text(on: false, current: climb, at: "2026-12-23 08:00").headline == "Password only for the rest of today")
-        #expect(text(on: false, current: climb, at: "2026-12-23 08:00").detail == "After “Bouldering”")
-        #expect(text(on: false, current: climb, at: "2026-12-23 08:00").toggle == "Switch Back to Touch ID")
+        let evening = text(on: false, current: climb, at: "2026-12-22 21:00")
+        #expect(evening.headline == "Password only")
+        #expect(evening.detail == "Until tomorrow at 20:00, after “Bouldering”")
+        #expect(evening.toggle == "Switch Back to Touch ID")
+        #expect(text(on: false, current: climb, at: "2026-12-23 08:00").detail == "Until 20:00, after “Bouldering”")
 
+        let long = PasswordPeriod(start: date("2026-12-22 20:00"), end: date("2026-12-25 08:00"), climb: "Bouldering")
+        let detail = text(on: false, current: long, at: "2026-12-22 21:00").detail
+        #expect(detail.hasPrefix("Until Fri") && detail.contains("25 Dec at 08:00"))
+    }
+
+    @Test func saysWhichDayIsTheLastWhenItEndsAtMidnight() {
         let trip = PasswordPeriod(start: date("2026-12-19 00:00"), end: date("2026-12-22 00:00"), climb: "Trip")
-        #expect(text(on: false, current: trip, at: "2026-12-19 08:00").headline == "Password only through Monday")
+        let detail = text(on: false, current: trip, at: "2026-12-19 08:00").detail
+        #expect(detail.hasPrefix("Until the end of Mon") && detail.contains("21 Dec"))
+        #expect(text(on: false, current: trip, at: "2026-12-20 08:00").detail == "Until the end of tomorrow, after “Trip”")
+        #expect(text(on: false, current: trip, at: "2026-12-21 08:00").detail == "Until midnight, after “Trip”")
+    }
+
+    @Test func saysWhenYouSwitchedItOnYourself() {
+        let yours = PasswordPeriod(start: date("2026-12-22 21:00"), end: date("2026-12-23 21:00"), climb: nil)
+        #expect(text(on: false, current: yours, at: "2026-12-23 08:00").detail == "Until 21:00. You switched this on.")
     }
 
     @Test func saysWhatIsWrong() {
@@ -52,6 +67,10 @@ struct TextTests {
             """
         #expect(TouchIDSwitch.isOn(in: on) == true)
         #expect(TouchIDSwitch.isOn(in: on.replacing("functionality: 1", with: "functionality: 0")) == false)
+        #expect(TouchIDSwitch.isOn(in: on.replacing("Biometrics", with: "Touch ID")) == true)
         #expect(TouchIDSwitch.isOn(in: "Unable to perform the operation") == nil)
+        #expect(TouchIDSwitch.fingerprintCount(in: "User 501:\t1 biometric template(s)") == 1)
+        #expect(TouchIDSwitch.fingerprintCount(in: "User 501:\t0 biometric template(s)") == 0)
+        #expect(TouchIDSwitch.fingerprintCount(in: "Unable to perform the operation") == nil)
     }
 }
