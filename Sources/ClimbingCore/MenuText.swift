@@ -27,7 +27,7 @@ public struct MenuText: Equatable, Sendable {
         } else if let current = status.current {
             let end = Self.describe(current.end, now: now, calendar: calendar, format: format)
             headline = "Password only"
-            detail = current.climb.map { "Until \(end), after “\($0)”" } ?? "Until \(end). You switched this on."
+            detail = current.climb.map { "Resting after “\($0)” until \(end)" } ?? "Until \(end). You switched this on."
         } else {
             headline = status.touchIDIsOn ? "Touch ID is on" : "Touch ID is off, but not because of climbing"
             if status.problem == .noCalendarAccess {

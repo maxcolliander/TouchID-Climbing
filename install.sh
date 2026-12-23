@@ -46,8 +46,9 @@ fi
 
 pkill -x TouchIDClimbing || true
 if [[ -d $app ]]; then
-  # To macOS, a new build is a new app, so it has to ask about the calendar again.
+  # To macOS, a new build is a new app, so it has to ask for its permissions again.
   tccutil reset Calendar "$bundle_id" >/dev/null || true
+  tccutil reset Accessibility "$bundle_id" >/dev/null || true
   rm -rf "$app"
 fi
 mv "build/$name.app" "$app"

@@ -12,8 +12,10 @@ final class AppModel {
     /// What you've typed in the panel but not added yet.
     var draft = ""
     private(set) var opensAtLogin = LoginItem.isEnabled
+    private(set) var canSkipPrompts = PromptSkipper.isAllowed
 
     private let engine: ClimbingEngine
+    private let prompts = PromptSkipper()
     @ObservationIgnored private var timer: (any DispatchSourceTimer)?
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
@@ -29,7 +31,7 @@ final class AppModel {
         LoginItem.addOnFirstLaunch()
         opensAtLogin = LoginItem.isEnabled
         observeChanges()
-        refresh(at: status.nextCheck)
+        followStatus()
 
         Task {
             await reader.requestAccess()
@@ -53,6 +55,10 @@ final class AppModel {
         opensAtLogin = LoginItem.isEnabled
     }
 
+    func allowSkippingPrompts() {
+        PromptSkipper.askForPermission()
+    }
+
     func openCalendarSettings() {
         NSWorkspace.shared.open(
             URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
@@ -70,6 +76,12 @@ final class AppModel {
 
     private func refresh() {
         status = engine.refresh()
+        followStatus()
+    }
+
+    private func followStatus() {
+        canSkipPrompts = PromptSkipper.isAllowed
+        prompts.set(on: canSkipPrompts && status.current != nil && !status.touchIDIsOn)
         refresh(at: status.nextCheck)
     }
 
@@ -96,6 +108,10 @@ final class AppModel {
         observe(workspace, NSWorkspace.screensDidWakeNotification) { [weak self] in self?.refresh() }
         observe(.default, .NSSystemClockDidChange) { [weak self] in self?.refresh() }
         observe(.default, .NSSystemTimeZoneDidChange) { [weak self] in self?.refresh() }
+        // Sent when any app gets or loses the Accessibility permission, a moment before it counts.
+        observe(DistributedNotificationCenter.default(), Notification.Name("com.apple.accessibility.api")) { [weak self] in
+            self?.refresh(at: .now.addingTimeInterval(1))
+        }
         // A calendar sync sends many of these in a row, so wait for it to settle.
         observe(.default, .EKEventStoreChanged) { [weak self] in self?.refresh(at: .now.addingTimeInterval(1)) }
     }

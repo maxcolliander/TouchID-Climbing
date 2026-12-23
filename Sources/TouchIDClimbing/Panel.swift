@@ -44,6 +44,12 @@ struct Panel: View {
             Button { model.toggle() } label: {
                 Text(text.toggle).frame(maxWidth: .infinity)
             }
+            if !model.canSkipPrompts {
+                Button { model.allowSkippingPrompts() } label: {
+                    Text("Skip Touch ID in Apps Too…").frame(maxWidth: .infinity)
+                }
+                .help("Needs the Accessibility permission, to press “Use Password…” for you")
+            }
         }
         .controlSize(.large)
     }

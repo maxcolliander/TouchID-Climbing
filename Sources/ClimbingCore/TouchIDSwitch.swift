@@ -2,7 +2,8 @@ import Foundation
 
 /// Switches unlocking with Touch ID, for the whole Mac, with Apple's `bioutil`.
 ///
-/// Never use its `-f 0`, which switches off all of Touch ID: macOS then deletes everyone's fingerprints.
+/// Apps can still ask for Touch ID, and no setting changes that: the timeouts only affect unlocking too, and
+/// `-f 0`, which switches off all of Touch ID, makes macOS delete everyone's fingerprints. Never use it.
 ///
 /// Reading needs no special rights. Writing needs root, so it goes through `sudo -n`, and install.sh adds a
 /// rule that allows exactly the two commands `set(on:)` runs.

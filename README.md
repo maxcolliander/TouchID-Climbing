@@ -1,8 +1,18 @@
 # Touch ID Climbing
 
-A Mac menu bar app that switches off unlocking with Touch ID for a set time after you climb, and then switches it back on. Until then, the lock screen asks for your password. Apps and Apple Pay can still ask for Touch ID.
+A Mac menu bar app that makes your Mac ask for your password instead of Touch ID for a set time after you climb, and then switches back.
 
 It exists because Touch ID often doesn't recognise fingertips worn down by climbing. The app finds your climbing sessions in your calendar. It reads the calendar on your Mac and sends nothing anywhere.
+
+## What it covers
+
+| Where | During the rest |
+|---|---|
+| Lock screen | Asks for your password |
+| The Passwords app, password sheets in Safari, and other prompts with Apple's **Use Password…** button | Open on the password field. This needs the Accessibility permission |
+| Passkeys, Apple Pay, and Safari's Touch ID bubble for saved passwords | Still ask for your finger first. Passkeys offer your password after a few failed touches |
+
+macOS has no setting that switches off Touch ID in apps and keeps your fingerprints. The app presses **Use Password…** for you instead, so it can't skip prompts without that button.
 
 ## Requirements
 
@@ -31,12 +41,13 @@ On a Mac managed by a company or school, its settings may block the change. The 
 
 3. Type your Mac password when the script asks for it.
 4. Allow calendar access when macOS asks.
+5. To skip Touch ID in apps too, click the app's icon in the menu bar and choose **Skip Touch ID in Apps Too…**. Then turn on Touch ID Climbing in System Settings → Privacy & Security → Accessibility.
 
 The script builds the app on your Mac and switches Touch ID off and on to check that it works. If the check fails, the app isn't installed.
 
 Install it for one account per Mac, because the Touch ID setting is shared by all accounts.
 
-To update, run `git pull` and then `./install.sh` in the same folder. macOS asks for calendar access again.
+To update, run `git pull` and then `./install.sh` in the same folder. macOS asks for both permissions again.
 
 ## What counts as climbing
 
@@ -68,12 +79,14 @@ Click the icon in the menu bar. It's a fingerprint while Touch ID is on, and a c
 - **Look for:** the words that count as climbing. Type a word and press Return to add it, or click × to remove it. A word that starts with `#` only matches tags.
 - **Switch to Password Now:** switches Touch ID off for the same length of time, for a session that isn't in your calendar.
 - **Switch Back to Touch ID:** switches Touch ID on until your next session ends.
+- **Skip Touch ID in Apps Too…:** asks for the Accessibility permission. The button is there until you've allowed it.
 - **Open at login:** on by default. The app has to be running to switch Touch ID.
 
 ## What it changes on your Mac
 
 - It changes the system setting for unlocking with Touch ID, using Apple's `bioutil` tool. This affects every account on the Mac. Your fingerprints stay saved.
 - It adds the file `/etc/sudoers.d/touchid-climbing`, which lets your account run two commands without a password: unlocking with Touch ID off and on. Other programs running in your account can also use those two commands.
+- With the Accessibility permission, it presses **Use Password…** in Touch ID prompts during a rest. It doesn't read or type passwords.
 - It puts the app in `/Applications` and adds it to your login items.
 
 ## Troubleshooting

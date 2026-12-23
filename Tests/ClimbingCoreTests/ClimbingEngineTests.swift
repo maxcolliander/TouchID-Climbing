@@ -153,6 +153,20 @@ final class ClimbingEngineTests {
         #expect(refresh("2026-12-23 08:00").nextCheck == date("2026-12-23 20:00"))
     }
 
+    /// With two days of rest, a climb that ended yesterday counts now, and one tomorrow doesn't until it ends.
+    @Test func restsAfterTheClimbAndNotBeforeIt() {
+        engine.settings.restHours = 48
+        events = [event("Evening climb", "2026-12-22 17:00", "2026-12-22 19:00")]
+        let resting = refresh("2026-12-23 16:00")
+        #expect(!resting.touchIDIsOn)
+        #expect(resting.current?.end == date("2026-12-24 19:00"))
+
+        events = [event("Evening climb", "2026-12-24 17:00", "2026-12-24 19:00")]
+        #expect(refresh("2026-12-23 16:00").touchIDIsOn)
+        #expect(refresh("2026-12-24 18:59").touchIDIsOn)
+        #expect(!refresh("2026-12-24 19:00").touchIDIsOn)
+    }
+
     @Test func aLongerOrShorterRestCountsRightAway() {
         events = [event("Climbing", "2026-12-22 18:00", "2026-12-22 20:00")]
         #expect(refresh("2026-12-23 21:00").touchIDIsOn)
