@@ -1,4 +1,4 @@
-import RestDayCore
+import BoulderingCore
 import SwiftUI
 
 @main
@@ -8,12 +8,12 @@ enum Main {
         switch CommandLine.arguments.dropFirst().first {
         case "--check": exit(SwitchCheck.run())
         case "--remove-login-item": exit(LoginItem.remove())
-        default: RestDayApp.main()
+        default: BoulderingApp.main()
         }
     }
 }
 
-struct RestDayApp: App {
+struct BoulderingApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

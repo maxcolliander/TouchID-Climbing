@@ -1,22 +1,22 @@
 import AppKit
+import BoulderingCore
 import EventKit
 import Observation
-import RestDayCore
 
 /// Runs the engine whenever the answer could have changed, and holds the result for the menu.
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var status: RestDayEngine.Status
+    private(set) var status: BoulderingEngine.Status
     private(set) var opensAtLogin = LoginItem.isEnabled
 
-    private let engine: RestDayEngine
+    private let engine: BoulderingEngine
     @ObservationIgnored private var timer: (any DispatchSourceTimer)?
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
     init() {
         let reader = CalendarReader()
-        engine = RestDayEngine(touchID: TouchIDSwitch(), events: reader.events)
+        engine = BoulderingEngine(touchID: TouchIDSwitch(), events: reader.events)
         status = engine.refresh()
 
         // Without this, App Nap could delay the switch when a session ends or the Mac wakes.

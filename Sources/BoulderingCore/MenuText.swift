@@ -13,7 +13,7 @@ public struct MenuText: Equatable, Sendable {
     }
 
     public init(
-        _ status: RestDayEngine.Status, now: Date = .now,
+        _ status: BoulderingEngine.Status, now: Date = .now,
         calendar: Calendar = .autoupdatingCurrent, locale: Locale = MenuText.locale
     ) {
         let format = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)

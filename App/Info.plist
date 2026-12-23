@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>TouchIDRestDay</string>
+	<string>TouchIDBouldering</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.maxcolliander.touchid-rest-day</string>
+	<string>com.maxcolliander.touchid-bouldering</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Touch ID Rest Day</string>
+	<string>Touch ID Bouldering</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -23,6 +23,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Touch ID Rest Day looks for climbing in your calendar, to know when to use your password instead of Touch ID. It only reads events, and nothing leaves this Mac.</string>
+	<string>Touch ID Bouldering looks for climbing in your calendar, to know when to use your password instead of Touch ID. It only reads events, and nothing leaves this Mac.</string>
 </dict>
 </plist>

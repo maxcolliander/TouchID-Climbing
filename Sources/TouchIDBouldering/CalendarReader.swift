@@ -1,5 +1,5 @@
+import BoulderingCore
 import EventKit
-import RestDayCore
 
 /// Reads events from every calendar in the Calendar app.
 @MainActor

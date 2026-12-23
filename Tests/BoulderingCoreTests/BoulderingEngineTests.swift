@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import RestDayCore
+@testable import BoulderingCore
 
 /// Stands in for the real switch, and remembers every change.
 final class FakeTouchID: TouchIDControlling {
@@ -31,14 +31,14 @@ final class InMemoryDefaults: UserDefaults, @unchecked Sendable {
 }
 
 @MainActor
-final class RestDayEngineTests {
+final class BoulderingEngineTests {
     let touchID = FakeTouchID()
     let defaults = InMemoryDefaults()
     var events: [CalendarEvent]? = []
-    lazy var engine = RestDayEngine(touchID: touchID, defaults: defaults, calendar: stockholm) { [unowned self] in events }
+    lazy var engine = BoulderingEngine(touchID: touchID, defaults: defaults, calendar: stockholm) { [unowned self] in events }
 
     @discardableResult
-    func refresh(_ time: String) -> RestDayEngine.Status {
+    func refresh(_ time: String) -> BoulderingEngine.Status {
         engine.refresh(now: date(time))
     }
 

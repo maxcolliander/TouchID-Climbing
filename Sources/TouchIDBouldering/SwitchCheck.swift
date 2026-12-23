@@ -1,6 +1,6 @@
+import BoulderingCore
 import Foundation
 import LocalAuthentication
-import RestDayCore
 
 /// `--check`, run by install.sh: switches Touch ID off and on for real, and leaves it as it was.
 enum SwitchCheck {
