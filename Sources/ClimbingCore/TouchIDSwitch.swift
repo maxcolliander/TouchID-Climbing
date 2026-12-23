@@ -1,6 +1,8 @@
 import Foundation
 
-/// Switches Touch ID for the whole Mac with Apple's `bioutil`.
+/// Switches unlocking with Touch ID, for the whole Mac, with Apple's `bioutil`.
+///
+/// Never use its `-f 0`, which switches off all of Touch ID: macOS then deletes everyone's fingerprints.
 ///
 /// Reading needs no special rights. Writing needs root, so it goes through `sudo -n`, and install.sh adds a
 /// rule that allows exactly the two commands `set(on:)` runs.
@@ -16,7 +18,7 @@ public struct TouchIDSwitch: TouchIDControlling {
     }
 
     public func set(on: Bool) throws {
-        try run("/usr/bin/sudo", "-n", "/usr/bin/bioutil", "-w", "-s", "-f", on ? "1" : "0")
+        try run("/usr/bin/sudo", "-n", "/usr/bin/bioutil", "-w", "-s", "-u", on ? "1" : "0")
         guard try isOn() == on else {
             throw TouchIDSwitchError("macOS kept Touch ID \(on ? "off" : "on")")
         }
@@ -33,7 +35,7 @@ public struct TouchIDSwitch: TouchIDControlling {
 
     // Apple's names for these differ between versions of macOS ("Touch ID", "Biometrics"), so only the rest has to match.
     static func isOn(in output: String) -> Bool? {
-        output.firstMatch(of: /functionality:\s*([01])/).map { $0.1 == "1" }
+        output.firstMatch(of: /for unlock:\s*([01])/).map { $0.1 == "1" }
     }
 
     static func fingerprintCount(in output: String) -> Int? {

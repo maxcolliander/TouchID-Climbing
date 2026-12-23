@@ -56,7 +56,7 @@ struct TextTests {
         #expect(failed.symbol == "exclamationmark.triangle")
     }
 
-    /// Real output from `bioutil -r -s` on macOS 27.2, and the same with the first setting off.
+    /// Real output from `bioutil -r -s` on macOS 27.2, and the same with unlocking off.
     @Test func readsBioutil() {
         let on = """
             System Touch ID configuration:
@@ -66,7 +66,7 @@ struct TextTests {
             Operation performed successfully.
             """
         #expect(TouchIDSwitch.isOn(in: on) == true)
-        #expect(TouchIDSwitch.isOn(in: on.replacing("functionality: 1", with: "functionality: 0")) == false)
+        #expect(TouchIDSwitch.isOn(in: on.replacing("for unlock: 1", with: "for unlock: 0")) == false)
         #expect(TouchIDSwitch.isOn(in: on.replacing("Biometrics", with: "Touch ID")) == true)
         #expect(TouchIDSwitch.isOn(in: "Unable to perform the operation") == nil)
         #expect(TouchIDSwitch.fingerprintCount(in: "User 501:\t1 biometric template(s)") == 1)

@@ -1,6 +1,6 @@
 # Touch ID Climbing
 
-A Mac menu bar app that switches Touch ID off for a set time after you climb, and then switches it back on. While Touch ID is off, macOS asks for your password.
+A Mac menu bar app that switches off unlocking with Touch ID for a set time after you climb, and then switches it back on. Until then, the lock screen asks for your password. Apps and Apple Pay can still ask for Touch ID.
 
 It exists because Touch ID often doesn't recognise fingertips worn down by climbing. The app finds your climbing sessions in your calendar. It reads the calendar on your Mac and sends nothing anywhere.
 
@@ -72,13 +72,13 @@ Click the icon in the menu bar. It's a fingerprint while Touch ID is on, and a c
 
 ## What it changes on your Mac
 
-- It changes the system setting for Touch ID with Apple's `bioutil` tool. This affects the lock screen, apps and Apple Pay for every account on the Mac. Your fingerprints stay saved.
-- It adds the file `/etc/sudoers.d/touchid-climbing`, which lets your account run two commands without a password: Touch ID off and Touch ID on. Other programs running in your account can also use those two commands.
+- It changes the system setting for unlocking with Touch ID, using Apple's `bioutil` tool. This affects every account on the Mac. Your fingerprints stay saved.
+- It adds the file `/etc/sudoers.d/touchid-climbing`, which lets your account run two commands without a password: unlocking with Touch ID off and on. Other programs running in your account can also use those two commands.
 - It puts the app in `/Applications` and adds it to your login items.
 
 ## Troubleshooting
 
-- **Touch ID stays off:** run `sudo bioutil -w -s -f 1` in Terminal.
+- **Touch ID stays off:** run `sudo bioutil -w -s -u 1` in Terminal.
 - **macOS asks for the password once after Touch ID comes back:** macOS can require this before it accepts a fingerprint again.
 - **Touch ID shows briefly after waking:** if a session ended while the Mac was asleep, the app switches Touch ID off when the Mac wakes.
 

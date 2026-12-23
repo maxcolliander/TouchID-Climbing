@@ -11,7 +11,7 @@ fi
 pkill -x TouchIDClimbing || true
 
 echo "Type your Mac password to switch Touch ID on and remove the app's permission:"
-sudo /usr/bin/bioutil -w -s -f 1
+sudo /usr/bin/bioutil -w -s -u 1
 sudo rm -f /etc/sudoers.d/touchid-climbing
 
 tccutil reset Calendar "$bundle_id" >/dev/null 2>&1 || true

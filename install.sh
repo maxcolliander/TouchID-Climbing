@@ -27,8 +27,8 @@ fi
 rule=$(mktemp)
 trap 'rm -f "$rule"' EXIT
 cat >"$rule" <<RULE
-# From Touch ID Climbing: this user ID may switch Touch ID off and on without a password, and nothing else.
-#$(id -u) ALL=(root) NOPASSWD: /usr/bin/bioutil -w -s -f 0, /usr/bin/bioutil -w -s -f 1
+# From Touch ID Climbing: this user ID may switch unlocking with Touch ID off and on without a password, and nothing else.
+#$(id -u) ALL=(root) NOPASSWD: /usr/bin/bioutil -w -s -u 0, /usr/bin/bioutil -w -s -u 1
 RULE
 /usr/sbin/visudo -cqf "$rule"
 
