@@ -10,9 +10,15 @@ It exists because Touch ID often doesn't recognise fingertips worn down by climb
 |---|---|
 | Lock screen | Asks for your password |
 | The Passwords app, password sheets in Safari, and other prompts with Apple's **Use Password…** button | Open on the password field. This needs the Accessibility permission |
-| Passkeys, Apple Pay, and Safari's Touch ID bubble for saved passwords | Still ask for your finger first. Passkeys offer your password after a few failed touches |
+| Passkeys, Apple Pay, and Safari's Touch ID bubble for saved passwords | Still ask for your finger first. For passkeys, see [Known limitations](#known-limitations) |
 
 macOS has no setting that switches off Touch ID in apps and keeps your fingerprints. The app presses **Use Password…** for you instead, so it can't skip prompts without that button.
+
+## Known limitations
+
+**Passkeys still ask for Touch ID during a rest.** When you sign in to a website or app with a passkey, macOS shows its own prompt, which has no **Use Password…** button for the app to press. macOS offers your Mac password there only after Touch ID has failed.
+
+To sign in with a passkey during a rest, touch the sensor until macOS offers **Sign in with Password**, then type your Mac password. If the website also accepts a password or another sign-in method, you can choose that instead.
 
 ## Requirements
 
